@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructivo · {{nombre}}</title>
+<link rel="icon" href="{{logo}}">
+<link rel="stylesheet" href="reproductor.css">
+</head>
+<body>
+<main id="pagina">
+  <a id="volver" href="index.html">← Todos los instructivos</a>
+  <div id="marco">
+    <div id="escena" aria-hidden="true">
+      <div id="cabecera"><img src="{{logo}}" alt=""><span>{{nombre}}</span><b id="cab-titulo"></b></div>
+      <div id="visor">
+        <div id="capas"></div>
+        <div id="anillo"></div>
+        <div id="onda"></div>
+        <svg id="cursor" viewBox="0 0 28 34" width="42" height="51"><path d="M3 2 L3 27 L9.5 21 L14 31.5 L18.5 29.5 L14 19.5 L23 19.5 Z" fill="#fff" stroke="{{tinta}}" stroke-width="2" stroke-linejoin="round"/></svg>
+      </div>
+      <div id="rotulo"><span id="chip"></span><p id="texto"></p></div>
+      <div id="marca-agua"><img src="{{logo}}" alt="">{{nombre}}</div>
+      <div id="barra"><i></i></div>
+      <section class="tarjeta" id="intro">
+        <img src="{{logo}}" alt="">
+        <small>{{nombre}} · Instructivo</small>
+        <h1 id="intro-titulo"></h1>
+        <p id="intro-sub"></p>
+        <div class="credito"><span>Desarrollado por</span><img src="marca/consemco-logo.svg" alt="Consemco"></div>
+      </section>
+      <section class="tarjeta" id="cierre">
+        <img src="{{logo}}" alt="">
+        <h1>¡Así de fácil!</h1>
+        <p>{{cierre}}</p>
+        <div class="credito"><span>Desarrollado por</span><img src="marca/consemco-logo.svg" alt="Consemco"></div>
+      </section>
+    </div>
+  </div>
+  <nav id="controles">
+    <button id="b-ant" title="Paso anterior (←)">⏮</button>
+    <button id="b-play" title="Reproducir o pausar (espacio)">▶</button>
+    <button id="b-sig" title="Paso siguiente (→)">⏭</button>
+    <div id="puntos"></div>
+    <button id="b-sonido" title="Silenciar música">🔊</button>
+    <button id="b-formato" title="Cambiar a vertical u horizontal">▯</button>
+  </nav>
+  <section id="leer">
+    <h2 id="leer-titulo"></h2>
+    <ol id="lista"></ol>
+  </section>
+</main>
+<script src="reproductor.js"></script>
+</body>
+</html>

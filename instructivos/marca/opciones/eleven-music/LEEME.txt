@@ -1,0 +1,8 @@
+Pistas generadas con Eleven Music (ElevenLabs, plan Creator, uso comercial permitido), el 2026-12-03.
+Elegida: 2-corporativo-optimista (copiada como ../../musica-fondo.m4a).
+Prompt común: Instrumental only, no vocals. Background music for a software tutorial video, must sit under a
+voice-over without competing with it: steady, uncluttered, no big drops, gentle intro, clean ending.
+1 suave: soft modern corporate, warm felt piano, light plucked guitar, soft pads, subtle claps, 92 BPM.
+2 optimista: upbeat optimistic corporate, bright acoustic guitar strums, marimba accents, light kick and hand claps, 108 BPM.
+3 tech: modern tech corporate, clean electric piano, soft synth arpeggios, gentle bass, crisp light drums, 100 BPM.
+Duración pedida: 95000 ms. Los .mp4 de esta carpeta son solo comparaciones.

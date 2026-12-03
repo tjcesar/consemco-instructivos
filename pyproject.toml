@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "consemco-instructivos"
+version = "1.0.0"
+description = "Motor de instructivos animados y en video de Consemco, para cualquiera de sus sistemas y servicios"
+requires-python = ">=3.10"
+dependencies = ["playwright>=1.40"]
+
+[project.optional-dependencies]
+edge = ["edge-tts>=6"]
+
+[project.scripts]
+instructivos = "instructivos.__main__:main"
+
+[tool.setuptools]
+packages = ["instructivos"]
+
+[tool.setuptools.package-data]
+instructivos = ["web/*", "marca/*.svg", "marca/*.m4a"]

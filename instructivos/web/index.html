@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructivos · {{nombre}}</title>
+<meta name="description" content="{{descripcion}}">
+<link rel="icon" href="{{logo}}">
+<style>
+  :root { --azul: {{azul}}; --menta: {{menta}}; --tinta: {{tinta}}; --tinta2: {{tinta2}}; --fondo: {{fondo}}; --borde: #E9EDF5;
+    font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); }
+  header { background: radial-gradient(120% 140% at 15% 0%, #1d3a9e, var(--tinta) 65%); color: #fff; padding: 40px 20px 56px; }
+  .ancho { max-width: 1120px; margin: 0 auto; }
+  .marca { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--menta); }
+  .marca img { height: 34px; }
+  h1 { font-size: clamp(30px, 5vw, 46px); margin: 18px 0 8px; letter-spacing: -.02em; }
+  header p { margin: 0; color: #b9c6ee; font-size: 18px; max-width: 640px; line-height: 1.5; }
+  .barra { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+  #buscar { flex: 1; min-width: 240px; border: 0; border-radius: 12px; padding: 14px 18px; font: inherit; font-size: 16px; }
+  .pdf { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 600;
+    border: 1.5px solid rgba(255,255,255,.35); border-radius: 12px; padding: 12px 18px; }
+  .pdf:hover { background: rgba(255,255,255,.08); }
+  main { padding: 8px 20px 60px; margin-top: -28px; }
+  section { margin-top: 36px; }
+  h2 { font-size: 22px; margin: 0 0 14px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  a.tarjeta { display: block; background: #fff; border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit;
+    border: 1px solid var(--borde); box-shadow: 0 2px 10px rgba(14,27,61,.06); transition: transform .15s, box-shadow .15s; }
+  a.tarjeta:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(14,27,61,.14); }
+  .mini { position: relative; aspect-ratio: 16 / 9; background: #eef3ff; overflow: hidden; }
+  .mini img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .mini .play { position: absolute; inset: 0; margin: auto; width: 58px; height: 58px; border-radius: 50%; background: rgba(43,91,240,.92);
+    display: grid; place-items: center; box-shadow: 0 6px 18px rgba(14,27,61,.35); }
+  .mini .play::after { content: ""; border-left: 18px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; margin-left: 5px; }
+  .mini .num { position: absolute; left: 12px; top: 12px; background: var(--tinta); color: #fff; font-weight: 700; font-size: 13px;
+    border-radius: 999px; padding: 4px 10px; }
+  .cuerpo { padding: 14px 16px 16px; }
+  .cuerpo h3 { margin: 0 0 4px; font-size: 17px; }
+  .cuerpo p { margin: 0; color: #55607a; font-size: 14px; line-height: 1.4; }
+  .datos { margin-top: 10px; font-size: 13px; color: var(--azul); font-weight: 600; }
+  .vacio { color: #55607a; }
+  .pronto { border: 1.5px dashed var(--borde); border-radius: 16px; padding: 18px; color: #8a93a8; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="ancho">
+    <div class="marca"><img src="{{logo}}" alt="">{{nombre}}</div>
+    <h1>Instructivos paso a paso</h1>
+    <p>{{bienvenida}}</p>
+    <div class="barra">
+      <input id="buscar" type="search" placeholder="{{buscar}}" aria-label="Buscar instructivo">
+      {{enlace_pdf}}
+    </div>
+  </div>
+</header>
+<main class="ancho" id="lista"></main>
+<script src="catalogo.js"></script>
+<script>
+  const lista = document.getElementById("lista");
+  const sinTildes = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function mostrar(filtro = "") {
+    lista.textContent = "";
+    const f = sinTildes(filtro.trim());
+    let hay = 0;
+    for (const serie of window.SERIES) {
+      const items = window.CATALOGO.filter((x) => x.serie === serie && (!f || sinTildes(x.titulo + " " + x.subtitulo).includes(f)));
+      if (f && !items.length) continue;
+      const sec = document.createElement("section");
+      const h = document.createElement("h2"); h.textContent = serie; sec.append(h);
+      const rej = document.createElement("div"); rej.className = "rejilla";
+      if (!items.length) {
+        const p = document.createElement("div"); p.className = "pronto"; p.textContent = "Próximamente."; rej.append(p);
+      }
+      items.forEach((x, i) => {
+        hay++;
+        const a = document.createElement("a");
+        a.className = "tarjeta"; a.href = "reproductor.html?g=" + encodeURIComponent(x.id);
+        const min = Math.max(1, Math.round(x.segundos / 60));
+        a.innerHTML = `<div class="mini"><img loading="lazy" alt=""><span class="num"></span><span class="play"></span></div>
+          <div class="cuerpo"><h3></h3><p></p><div class="datos"></div></div>`;
+        a.querySelector("img").src = x.id + "/" + x.miniatura;
+        a.querySelector(".num").textContent = `${x.pasos} pasos`;
+        a.querySelector("h3").textContent = x.titulo;
+        a.querySelector("p").textContent = x.subtitulo;
+        a.querySelector(".datos").textContent = `▶ Ver instructivo · ${min} min`;
+        rej.append(a);
+      });
+      sec.append(rej); lista.append(sec);
+    }
+    if (f && !hay) { const p = document.createElement("p"); p.className = "vacio"; p.textContent = "No encontramos un instructivo con esas palabras."; lista.append(p); }
+  }
+  document.getElementById("buscar").addEventListener("input", (e) => mostrar(e.target.value));
+  mostrar();
+</script>
+</body>
+</html>

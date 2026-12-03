@@ -1,0 +1,14 @@
+{
+  "nombre": "Agenda Demo",
+  "lema": "Ejemplo del motor de instructivos",
+  "descripcion": "Instructivos paso a paso de Agenda Demo, un producto de ejemplo.",
+  "logo": "marca/consemco-logo.svg",
+  "videos": "videos",
+  "guiones": "guiones.py",
+  "url_demo": "demo/index.html",
+  "modo": "web",
+  "series": ["Empiece aquí"],
+  "buscar": "¿Qué quiere hacer? Ej.: cita, cliente…",
+  "voz": {"motor": "edge", "id": "es-US-PalomaNeural"},
+  "youtube": {"descripcion": "Ejemplo del motor de instructivos de Consemco.", "etiquetas": "#Consemco"}
+}
