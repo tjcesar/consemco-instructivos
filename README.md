@@ -41,6 +41,18 @@ instructivos video factura-contado        # MP4 16:9 y 9:16 en videos/salida
 
 `instructivos video … --muestras` deja unos cuadros sueltos en PNG para revisar sin grabar todo.
 
+### Piezas para redes sociales
+
+- **Cortos, tips y promociones** con pasos ya capturados: en el módulo de guiones, `REDES = {id: dict(titulo,
+  subtitulo, tipo="corto"|"tip"|"promo", formatos=["9x16"], texto, pasos=[(instructivo, n, texto[, objetivo]), …])}`.
+  `instructivos redes` arma sus carpetas (sin tocar la demo); después, `voces` y `video` como siempre.
+  `objetivo=None` quita el recuadro de ese paso.
+- **Capturas en un celular:** un guion con `movil=(390, 844)` se recorre con la ventana y el tacto de un celular
+  (`deslizar` baja la pantalla). El reproductor lo muestra como un teléfono, y el clic se ve como un toque.
+- Las piezas con `redes` no salen en la página de instructivos. En `salida/` dejan `<id>-publicacion.txt` con el
+  texto para publicar, el llamado y las etiquetas (`"redes": {"llamado": …, "etiquetas": …}` en `instructivos.json`).
+- En una promoción no se muestra «Paso N de M»; en un tip, la entrada dice «Tip».
+
 ## Reglas de la casa
 
 - Las capturas se hacen **siempre en una demo**, nunca en producción: los guiones crean facturas, cobros, etc.

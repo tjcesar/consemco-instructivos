@@ -133,3 +133,14 @@ def pestana(pg, nombre, espera=2500):
         except RuntimeError:
             cerrar_dialogo(pg)
     raise RuntimeError(f"No se pudo abrir la pestaña «{nombre}»")
+
+
+def deslizar(pg, x, y, distancia, espera=1200):
+    """Celular: desliza el dedo hacia arriba (distancia > 0 baja la pantalla). En modo celular la rueda del ratón
+    apenas mueve la página; un gesto táctil sí."""
+    cdp = pg.context.new_cdp_session(pg)
+    cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -distancia, "speed": 1200,
+                                               "gestureSourceType": "touch"})
+    cdp.detach()
+    pg.wait_for_timeout(espera)
+    activar(pg)

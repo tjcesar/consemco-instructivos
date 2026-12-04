@@ -30,14 +30,21 @@
 
   function iniciar() {
     const G = window.GUION, P = G.pasos, N = P.length, IW = G.ancho, IH = G.alto;
+    // Capturas de celular (más altas que anchas): se muestran enteras, como un teléfono, y el clic es un toque.
+    const MOVIL = IH > IW;
     document.title = G.titulo + " · " + {{nombre_js}};
     $("#intro-titulo").textContent = $("#cab-titulo").textContent = $("#leer-titulo").textContent = G.titulo;
     $("#intro-sub").textContent = G.subtitulo || "";
+    // Piezas para redes: un tip se presenta como tip y una promoción, solo con el nombre del producto.
+    const etiqueta = { tip: " · Tip", promo: "" }[G.redes];
+    if (etiqueta !== undefined) $("#intro small").textContent = {{nombre_js}} + etiqueta;
+    if (G.redes === "promo") $("#chip").style.display = "none";   // una promoción no es un paso a paso
 
     // Una imagen por paso, ya cargada, para que cambiar de pantalla nunca deje un cuadro en blanco.
     const capas = P.map((p) => {
       const im = new Image();
       im.className = "capa"; im.src = id + "/" + p.img; im.alt = "";
+      im.style.width = IW + "px"; im.style.height = IH + "px";
       $("#capas").append(im);
       return im;
     });
@@ -70,11 +77,15 @@
     let L; // medidas del formato actual
     function maquetar() {
       const v = formato === "9x16";
-      L = v ? { W: 1080, H: 1920, VW: 1000, VH: 1080, zoom: 1.6, subir: 0, x0: 856 }
-            : { W: 1920, H: 1080, VW: 1920, VH: 1080, zoom: 1.45, subir: 150, x0: IW / 2 };
-      L.cubrir = Math.max(L.VW / IW, L.VH / IH);
+      L = v ? { W: 1080, H: 1920, VW: 1000, VH: MOVIL ? 1150 : 1080, zoom: 1.6, subir: 0, x0: 856 }
+            : { W: 1920, H: 1080, VW: 1920, VH: 1080, zoom: 1.45, subir: MOVIL ? 0 : 150, x0: IW / 2 };
+      // px: dónde queda el centro de la cámara en el visor. El teléfono en horizontal va a la izquierda
+      // y el texto a su derecha.
+      L.px = MOVIL && !v ? 600 : L.VW / 2;
+      if (MOVIL) L.x0 = IW / 2;
+      L.cubrir = MOVIL ? 0.92 * Math.min(L.VW / IW, L.VH / IH) : Math.max(L.VW / IW, L.VH / IH);
       const e = $("#escena");
-      e.className = v ? "v" : "h";
+      e.className = (v ? "v" : "h") + (MOVIL ? " movil" : "");
       e.style.width = L.W + "px"; e.style.height = L.H + "px";
       $("#b-formato").textContent = v ? "▭" : "▯";
       ajustar();
@@ -100,13 +111,20 @@
     }
     function fijar(c) {
       const s = L.cubrir * c.z, mw = L.VW / (2 * s), mh = L.VH / (2 * s);
-      return { x: clamp(c.x, mw, IW - mw), y: clamp(c.y, mh, IH - mh), s };
+      // Si la captura cabe entera en un sentido (el teléfono), queda centrada en ese sentido.
+      return { x: 2 * mw >= IW ? IW / 2 : clamp(c.x, mw, IW - mw), y: 2 * mh >= IH ? IH / 2 : clamp(c.y, mh, IH - mh), s };
     }
-    const enVisor = (cam, ix, iy) => [L.VW / 2 + (ix - cam.x) * cam.s, L.VH / 2 + (iy - cam.y) * cam.s];
+    const enVisor = (cam, ix, iy) => [L.px + (ix - cam.x) * cam.s, L.VH / 2 + (iy - cam.y) * cam.s];
 
     // ── Pintar un instante ───────────────────────────────────────
     const cursor = $("#cursor"), anillo = $("#anillo"), onda = $("#onda"), rotulo = $("#rotulo");
     let pasoActual = -1;
+    // Punta del cursor (la flecha) o centro del dedo (celular), en píxeles del dibujo de 42×51.
+    const [CX, CY] = MOVIL ? [21, 25.5] : [3, 2];
+    if (MOVIL) {
+      cursor.innerHTML = '<circle cx="14" cy="17" r="9" style="fill:rgba(255,255,255,.55);stroke:var(--azul);stroke-width:2.5"/>';
+      cursor.style.transformOrigin = `${CX}px ${CY}px`;
+    }
 
     function pintarPaso(i, u) {
       const p = P[i], ultimo = i === N - 1;
@@ -125,7 +143,7 @@
         if (!ver) return;
         im.style.opacity = j === i ? f : 1;
         im.style.zIndex = j === i ? 2 : 1;
-        im.style.transform = `translate(${L.VW / 2 - cam.x * cam.s}px, ${L.VH / 2 - cam.y * cam.s}px) scale(${cam.s})`;
+        im.style.transform = `translate(${L.px - cam.x * cam.s}px, ${L.VH / 2 - cam.y * cam.s}px) scale(${cam.s})`;
       });
 
       // Cursor
@@ -144,7 +162,7 @@
       if (pos) {
         const [vx, vy] = enVisor(cam, pos[0], pos[1]);
         cursor.style.opacity = op;
-        cursor.style.transform = `translate(${vx - 3}px, ${vy - 2}px) scale(${1 - 0.18 * apretar})`;
+        cursor.style.transform = `translate(${vx - CX}px, ${vy - CY}px) scale(${1 - 0.18 * apretar})`;
         const c = (u - 1.62) / 0.6;
         if (p.toca && c > 0 && c < 1) {
           const d = 26 + 110 * c;
@@ -173,7 +191,7 @@
       const a2 = ease((u - 0.1) / 0.45);
       rotulo.style.opacity = a2;
       const dy = `translateY(${18 * (1 - a2)}px)`;
-      rotulo.style.transform = formato === "9x16" ? dy : `translateX(-50%) ${dy}`;
+      rotulo.style.transform = formato === "9x16" || MOVIL ? dy : `translateX(-50%) ${dy}`;
     }
 
     function pintar(t) {

@@ -9,6 +9,7 @@ Requiere ffmpeg en el PATH. En <videos>/salida/ quedan, por instructivo:
   <id>-16x9.mp4 y <id>-9x16.mp4   los videos
   <id>.srt                        subtítulos para subir a YouTube (los del video vertical ya van en la imagen)
   <id>-youtube.txt                título, descripción y capítulos listos para pegar en YouTube
+  <id>-publicacion.txt            en las piezas para redes (REDES): el texto para acompañar la publicación
 """
 import subprocess
 
@@ -33,7 +34,9 @@ def grabar(pw, producto, ident, formato, fps, muestras, musica, volumen):
     salida = producto.salida
     salida.mkdir(exist_ok=True)
     escena = pg.evaluate("({segs: ESCENA.segs, voces: ESCENA.voces, pasos: ESCENA.pasos, guion: ESCENA.guion})")
-    if formato == "16x9" and not muestras:
+    if not muestras and escena["guion"].get("redes"):
+        texto_publicacion(producto, ident, escena["guion"], total, salida)
+    elif formato == "16x9" and not muestras:
         textos_youtube(producto, ident, escena, total, salida)
 
     if muestras:
@@ -144,7 +147,26 @@ def textos_youtube(producto, ident, escena, total, salida):
     print(f"  ✓ {ident}.srt y {ident}-youtube.txt" + ("" if len(caps) >= 3 else " (sin capítulos: es muy corto)"))
 
 
-def videos(producto, ids, formatos=("16x9", "9x16"), fps=30, muestras=None, musica=None, sin_musica=False,
+def texto_publicacion(producto, ident, g, total, salida):
+    """Texto para pegar al publicar un corto, un tip o una promoción en Instagram, TikTok, Facebook o YouTube Shorts."""
+    yt = producto.datos.get("youtube", {})
+    redes = producto.datos.get("redes", {})
+    lineas = [g["titulo"], "", g.get("publicacion") or g.get("subtitulo", "")]
+    if redes.get("llamado"):
+        lineas += ["", redes["llamado"]]
+    etiquetas = redes.get("etiquetas") or yt.get("etiquetas")
+    if etiquetas:
+        lineas += ["", etiquetas]
+    lineas += ["", f"(Duración: {reloj(total)})"]
+    (salida / f"{ident}-publicacion.txt").write_text("\n".join(lineas) + "\n", encoding="utf-8")
+
+
+def formatos_de(producto, ident):
+    from .guion import leer_guion
+    return leer_guion(str(producto.videos / ident)).get("formatos") or ["16x9", "9x16"]
+
+
+def videos(producto, ids, formatos=None, fps=30, muestras=None, musica=None, sin_musica=False,
            volumen=VOLUMEN):
     """muestras=[] usa los instantes de MUESTRAS; None graba el video completo."""
     if musica is None:
@@ -155,5 +177,5 @@ def videos(producto, ids, formatos=("16x9", "9x16"), fps=30, muestras=None, musi
     with sync_playwright() as pw:
         for ident in ids:
             print("Video:", ident)
-            for f in formatos:
+            for f in formatos or formatos_de(producto, ident):
                 grabar(pw, producto, ident, f, fps, muestras, musica, volumen)

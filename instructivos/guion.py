@@ -9,6 +9,9 @@ El módulo de guiones del producto define:
     def entrar(pg): ...      cómo iniciar sesión en la demo (se omite con sin_entrar=True en el guion)
 y cada función recibe un Guion g y llama g.paso(texto, objetivo, accion, corto) por paso.
 
+Un guion con movil=(390, 844) se captura con la ventana y el tacto de un celular (piezas como «Factura desde
+el celular»); el reproductor lo muestra entero, como un teléfono.
+
 Regla de la casa: cuando se elige algo de un menú desplegable, un paso lo muestra abierto con sus opciones.
 """
 import json
@@ -32,8 +35,9 @@ def leer_guion(carpeta):
 
 
 class Guion:
-    def __init__(self, pg, carpeta):
+    def __init__(self, pg, carpeta, ancho=1440, alto=900):
         self.pg, self.carpeta, self.pasos = pg, carpeta, []
+        self.ancho, self.alto = ancho, alto
 
     def paso(self, texto, objetivo=None, accion=None, corto=None):
         """Guarda la pantalla actual y anota el paso.
@@ -59,7 +63,10 @@ class Guion:
 
     def guardar(self, ident, info):
         datos = {"id": ident, "titulo": info["titulo"], "subtitulo": info["subtitulo"], "serie": info["serie"],
-                 "orden": info["orden"], "ancho": 1440, "alto": 900, "pasos": self.pasos}
+                 "orden": info.get("orden", 99), "ancho": self.ancho, "alto": self.alto, "pasos": self.pasos}
+        if info.get("redes"):   # una pieza para redes capturada aparte (por ejemplo, en un celular)
+            datos.update(redes=info["redes"], formatos=info.get("formatos", ["9x16"]),
+                         publicacion=info.get("texto", ""))
         with open(os.path.join(self.carpeta, "guion.js"), "w", encoding="utf-8") as f:
             f.write("window.GUION = " + json.dumps(datos, ensure_ascii=False, indent=1) + ";\n")
 
@@ -73,6 +80,8 @@ def rehacer_catalogo(producto):
         if not os.path.exists(os.path.join(carpeta, "guion.js")):
             continue
         d = leer_guion(carpeta)
+        if d.get("redes"):   # piezas para redes sociales y capturas que solo sirven de base: no van en la página
+            continue
         paso = next((p for p in d["pasos"][1:] if p.get("objetivo")), d["pasos"][0])
         miniatura = "miniatura.webp"
         # Recorte 16:9 alrededor del botón de ese paso (las capturas están al doble: 2880×1800).
@@ -108,12 +117,55 @@ def grabar(producto, ids):
             if f.endswith((".jpg", ".webp", ".png")):  # capturas viejas y la miniatura
                 os.remove(os.path.join(carpeta, f))
         print("Guion:", ident)
-        pg = navegador.abrir(producto.url)
+        ancho, alto = info.get("movil") or (1440, 900)
+        pg = navegador.abrir(producto.url, ancho, alto, movil=bool(info.get("movil")))
         if not info.get("sin_entrar"):
             mod.entrar(pg)
-        g = Guion(pg, carpeta)
+        g = Guion(pg, carpeta, ancho, alto)
         info["fn"](g)
         g.guardar(ident, info)
         navegador.cerrar(pg)
     navegador.terminar()
     rehacer_catalogo(producto)
+
+
+def derivar(producto, ids=None):
+    """Piezas para redes sociales hechas con pasos ya capturados: cortos de una tarea, tips y promociones.
+
+    El módulo de guiones define REDES = {"corto-factura": dict(titulo=..., subtitulo=..., tipo="corto",
+    formatos=["9x16"], texto=..., pasos=[(base, n, texto), (base, n, texto, objetivo), ...]), ...}
+    base y n señalan el paso n (desde 1) de otro instructivo ya grabado; se copia su captura y su recuadro, con
+    el texto nuevo. objetivo=None quita el recuadro y el clic; un rectángulo (x, y, ancho, alto) lo cambia.
+    texto (opcional) es lo que acompaña la publicación. No recorre la demo: no toca la app ni el backend."""
+    import shutil
+    mod = producto.guiones()
+    redes = getattr(mod, "REDES", {})
+    for ident in ids or list(redes):
+        info = redes[ident]
+        carpeta = producto.videos / ident
+        carpeta.mkdir(exist_ok=True)
+        for f in carpeta.iterdir():
+            if f.suffix in (".webp", ".jpg", ".png"):
+                f.unlink()
+        pasos, medida = [], None
+        for n, paso in enumerate(info["pasos"], 1):
+            base, i, texto = paso[:3]
+            b = leer_guion(str(producto.videos / base))
+            if medida and medida != (b["ancho"], b["alto"]):
+                raise SystemExit(f"{ident}: no se pueden mezclar capturas de celular y de computadora")
+            medida = (b["ancho"], b["alto"])
+            p = dict(b["pasos"][i - 1])
+            img = f"{n:02d}.webp"
+            shutil.copy2(producto.videos / base / p["img"], carpeta / img)
+            p.update(img=img, texto=texto)
+            if len(paso) > 3:
+                p["objetivo"] = list(paso[3]) if paso[3] else None
+                p["toca"] = bool(paso[3]) and p["toca"]
+            pasos.append(p)
+        datos = {"id": ident, "titulo": info["titulo"], "subtitulo": info.get("subtitulo", ""),
+                 "serie": info.get("tipo", "redes"), "orden": info.get("orden", 99), "redes": info.get("tipo", "redes"),
+                 "formatos": info.get("formatos", ["9x16"]), "publicacion": info.get("texto", ""),
+                 "ancho": medida[0], "alto": medida[1], "pasos": pasos}
+        (carpeta / "guion.js").write_text("window.GUION = " + json.dumps(datos, ensure_ascii=False, indent=1) + ";\n",
+                                          encoding="utf-8")
+        print(f"  ✓ {ident}: {len(pasos)} pasos")

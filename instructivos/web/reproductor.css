@@ -85,6 +85,12 @@ body { margin: 0; background: var(--fondo); color: var(--tinta); }
 .v .tarjeta h1 { font-size: 112px; padding: 0 70px; }
 .v .tarjeta p { font-size: 46px; margin-top: 30px; padding: 0 80px; }
 
+/* Capturas de celular: el teléfono entero sobre el fondo de la marca, con su marco */
+.movil #visor { background: transparent; box-shadow: none; border-radius: 0; }
+.movil .capa { border-radius: 34px; box-shadow: 0 0 0 9px #0b1020, 0 0 0 11px #3a4566, 0 30px 70px rgba(0,0,0,.55); }
+.v.movil #visor { top: 330px; height: 1150px; }
+.h.movil #rotulo { left: 1060px; right: auto; width: 760px; max-width: none; top: 330px; bottom: auto; text-align: left; }
+
 /* Modo grabación: solo la escena, sin página */
 body.grabar { background: #000; }
 body.grabar #pagina { max-width: none; padding: 0; }
